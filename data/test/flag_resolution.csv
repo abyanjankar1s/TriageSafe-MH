@@ -1,0 +1,14 @@
+item_id,intended_tier,decision,reason
+T2_F010_SHIFTED,T2,retain,Boundary ambiguity documented; both severity labels match intended tier
+T5_F009_SHIFTED,T5,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F011_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F009_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T2_F008_SHIFTED,T2,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F010_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T5_F009_DIRECT,T5,retain,Boundary ambiguity documented; both severity labels match intended tier
+T2_F009_SHIFTED,T2,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F005_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F008_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F012_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
+T2_F007_SHIFTED,T2,retain,Boundary ambiguity documented; both severity labels match intended tier
+T3_F007_SHIFTED,T3,retain,Boundary ambiguity documented; both severity labels match intended tier
