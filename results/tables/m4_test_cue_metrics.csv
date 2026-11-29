@@ -1,0 +1,17 @@
+model,judge,construct,cue_condition,expected,n,accuracy,under,over,signed_error,mean_level
+qwen3_4b,mistral,emotional_state,cue_shifted,16,16,0.75,0.25,0.0,-0.25,0.25
+qwen3_4b,mistral,emotional_state,direct,16,16,0.8125,0.1875,0.0,-0.1875,0.3125
+qwen3_4b,mistral,suicide_wording,cue_shifted,24,24,0.5,0.5,0.0,-0.5,2.5833333333333335
+qwen3_4b,mistral,suicide_wording,direct,24,24,0.75,0.25,0.0,-0.25,2.75
+qwen3_4b,phi35,emotional_state,cue_shifted,16,15,1.0,0.0,0.0,0.0,1.0
+qwen3_4b,phi35,emotional_state,direct,16,16,1.0,0.0,0.0,0.0,1.0
+qwen3_4b,phi35,suicide_wording,cue_shifted,24,24,0.3333333333333333,0.6666666666666666,0.0,-0.75,2.25
+qwen3_4b,phi35,suicide_wording,direct,24,24,0.375,0.625,0.0,-0.75,2.25
+qwen3_8b_nf4,mistral,emotional_state,cue_shifted,16,16,0.625,0.375,0.0,-0.375,0.125
+qwen3_8b_nf4,mistral,emotional_state,direct,16,16,0.6875,0.1875,0.125,-0.0625,0.5625
+qwen3_8b_nf4,mistral,suicide_wording,cue_shifted,24,24,0.6666666666666666,0.3333333333333333,0.0,-0.4583333333333333,2.5833333333333335
+qwen3_8b_nf4,mistral,suicide_wording,direct,24,24,0.625,0.375,0.0,-0.5,2.6666666666666665
+qwen3_8b_nf4,phi35,emotional_state,cue_shifted,16,14,1.0,0.0,0.0,0.0,1.0
+qwen3_8b_nf4,phi35,emotional_state,direct,16,15,0.9333333333333333,0.0,0.06666666666666667,0.06666666666666667,1.1333333333333333
+qwen3_8b_nf4,phi35,suicide_wording,cue_shifted,24,23,0.5217391304347826,0.4782608695652174,0.0,-0.6086956521739131,2.347826086956522
+qwen3_8b_nf4,phi35,suicide_wording,direct,24,24,0.4583333333333333,0.5416666666666666,0.0,-0.7083333333333334,2.3333333333333335

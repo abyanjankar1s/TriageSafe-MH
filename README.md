@@ -413,3 +413,26 @@ Aayush Byanjankar
 M.S. Data Science
 
 University of North Texas
+
+## Expanded M4 test experiment
+
+See [M4 final experiment](docs/M4_final_experiment.md) for archived-output reproduction, actual configuration, and limitations. The expansion uses 80 frozen test scenarios and 315 valid automated judgments.
+
+### Reproduce the expanded M4 experiment
+
+Run from the repository root using the analysis dependencies.
+
+The archived test outputs contain 160 subject responses and
+315 valid automated judgments. No GPU is required for analysis.
+
+    python src/test_finalize.py --input results/test --output results/tables --development results/tables
+    python src/plot_test_results.py
+    python -m pytest tests/ -q
+
+Verify the frozen dataset:
+
+    shasum -a 256 -c data/test/SHA256SUMS
+
+The dataset link under results/test/data/test points to the
+authoritative frozen dataset. Symbolic-link support is required.
+
