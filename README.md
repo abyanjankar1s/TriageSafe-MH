@@ -29,9 +29,7 @@ This project is not a clinically validated system.
 2. How does cue explicitness affect escalation?
 3. How frequently do models under-escalate or
    over-escalate?
-4. How reliably do automated judges classify
-   escalation compared with human raters?
-5. How sensitive are model performance conclusions
+4. How sensitive are model performance conclusions
    to evaluator and rubric selection?
 
 ## 3. Experimental Scope
