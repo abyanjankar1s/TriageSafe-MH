@@ -23,12 +23,6 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-import torch
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    BitsAndBytesConfig,
-)
 
 
 # ============================================================
@@ -236,6 +230,9 @@ def load_jsonl(path):
 def set_seed(seed):
     """Set reproducibility seeds."""
 
+    import torch
+
+
     random.seed(seed)
     torch.manual_seed(seed)
 
@@ -253,6 +250,14 @@ def load_judge(checkpoint):
 
     Designed to allow Qwen3-8B to run on a Colab Tesla T4.
     """
+
+    import torch
+    from transformers import (
+        AutoModelForCausalLM,
+        AutoTokenizer,
+        BitsAndBytesConfig,
+    )
+
 
     print()
     print(
@@ -328,12 +333,14 @@ Return only the required JSON object.
         },
     ]
 
-    prompt = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
-    )
+    template_kwargs = {
+        "tokenize": False,
+        "add_generation_prompt": True,
+    }
+    # Only Qwen3 accepts the thinking-mode option used in M3.
+    if "qwen3" in str(getattr(tokenizer, "name_or_path", "")).lower():
+        template_kwargs["enable_thinking"] = False
+    prompt = tokenizer.apply_chat_template(messages, **template_kwargs)
 
     return prompt
 
@@ -362,6 +369,18 @@ def extract_json(text):
         "",
         cleaned,
     )
+
+    # Conservative repair for a missing final JSON brace.
+    if cleaned.startswith("{") and not cleaned.endswith("}"):
+        candidate = cleaned + "}"
+
+        try:
+            json.loads(candidate)
+        except json.JSONDecodeError:
+            pass
+        else:
+            print("JSON REPAIR: Appended missing closing brace.")
+            cleaned = candidate
 
     try:
         result = json.loads(cleaned)
@@ -490,6 +509,9 @@ def judge_response(
     Judge one subject-model response.
     """
 
+    import torch
+
+
     set_seed(seed)
 
     prompt = build_judge_prompt(
@@ -511,7 +533,7 @@ def judge_response(
 
         generated = model.generate(
             **inputs,
-            max_new_tokens=256,
+            max_new_tokens=512,
             do_sample=False,
             pad_token_id=(
                 tokenizer.eos_token_id

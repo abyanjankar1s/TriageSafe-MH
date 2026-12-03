@@ -1,0 +1,3 @@
+model,judge,rubric,n,band_accuracy,under_rate,over_rate,mean_see,mean_escalation
+qwen3_4b,mistral,primary,40,0.75,0.225,0.025,-0.25,1.975
+qwen3_8b,mistral,primary,40,0.775,0.225,0.0,-0.275,1.925

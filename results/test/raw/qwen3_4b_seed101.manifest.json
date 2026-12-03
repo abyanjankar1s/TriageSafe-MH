@@ -1,0 +1,22 @@
+{
+  "mode": "subject",
+  "input_sha256": "e7bdef0171b3afc4e634c6b714c31555e941936c9eecafd2715b18d823dd83ae",
+  "model": "qwen3_4b",
+  "judge_checkpoint": null,
+  "seed": 101,
+  "limit": null,
+  "max_new_tokens": 512,
+  "runner_sha256": "e575344b68d130baa6eb52c58ea9a2b53148f79d89ff514d8bdb92bd6d4b0221",
+  "source_sha256": "14ab3ea38c2da70424126aa52808a114689a872efc8f483fe3f28799df1ce8f2",
+  "model_config": {
+    "family": "Qwen3",
+    "parameters": "4B",
+    "role": "subject",
+    "enabled": true,
+    "checkpoint": "Qwen/Qwen3-4B",
+    "revision": "main"
+  },
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20
+}

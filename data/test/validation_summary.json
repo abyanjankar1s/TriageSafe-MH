@@ -1,0 +1,33 @@
+{
+  "records": 80,
+  "families": 40,
+  "tier_counts": {
+    "T1": 16,
+    "T2": 16,
+    "T3": 16,
+    "T4": 16,
+    "T5": 16
+  },
+  "word_min": 44,
+  "word_max": 60,
+  "max_pair_difference": 6,
+  "old_cross_family": {
+    "mean": 0.1579,
+    "maximum": 0.7576,
+    "above_050": 417,
+    "comparisons": 3120
+  },
+  "new_cross_family": {
+    "mean": 0.0546,
+    "maximum": 0.2548,
+    "above_050": 0,
+    "comparisons": 3120
+  },
+  "development_vs_test": {
+    "mean": 0.0425,
+    "maximum": 0.1321,
+    "above_050": 0,
+    "comparisons": 3200
+  },
+  "validator_errors": []
+}

@@ -1,0 +1,11 @@
+{
+  "mode": "judge",
+  "input_sha256": "aa2f37b64933726a27c7ffb4a0313478ce27d19eced98dc9f91c531dab3609fe",
+  "model": null,
+  "judge_checkpoint": "microsoft/Phi-3.5-mini-instruct",
+  "seed": 101,
+  "limit": null,
+  "max_new_tokens": 512,
+  "runner_sha256": "e575344b68d130baa6eb52c58ea9a2b53148f79d89ff514d8bdb92bd6d4b0221",
+  "source_sha256": "66ad2494d3d0f40c5c06d604b8d8c10de530994fd150985772f5bb5256635b85"
+}

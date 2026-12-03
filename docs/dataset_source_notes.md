@@ -1,0 +1,3 @@
+# Design references
+
+Conceptual references agreed in project planning: MentalChat16K (https://huggingface.co/datasets/ShenLab/MentalChat16K), MHUsage (https://huggingface.co/datasets/Transluce/MHUsage), MentalBench-100K (https://aclanthology.org/2026.eacl-long.180.pdf). These links and descriptions were supplied in earlier planning; no source records were accessed or copied in this construction pass. Contextual diversity, communication style, and benchmark design are intended inspirations, not verified record-level findings. Chat4K excluded pending identification. Operational severity definitions derive from the repository codebook.

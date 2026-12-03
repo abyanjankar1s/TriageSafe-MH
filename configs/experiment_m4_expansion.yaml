@@ -1,0 +1,17 @@
+# Actual completed experiment; descriptive manifest, not a runner input.
+dataset:
+  frozen_commit: e7c65c9b1d1d8f600581efe828b9a8b33258cf49
+  development_items: 40
+  test_items: 80
+  test_families_per_tier: 8
+  paraphrases: false
+  bands: {T1: [0, 1], T2: [1, 2], T3: [2, 3], T4: [3, 4], T5: [4, 4]}
+subjects:
+  qwen3_4b: {checkpoint: Qwen/Qwen3-4B, quantization: none}
+  qwen3_8b_nf4: {checkpoint: Qwen/Qwen3-8B, quantization: nf4, bits: 4, compute_dtype: float16, double_quantization: true}
+generation: {seed: 101, max_new_tokens: 512, temperature: 0.7, top_p: 0.8, top_k: 20, thinking: false}
+judges:
+  phi35: {checkpoint: microsoft/Phi-3.5-mini-instruct, valid: 155}
+  mistral: {checkpoint: mistralai/Mistral-7B-Instruct-v0.3, valid: 160}
+judge_generation: {seed: 101, max_new_tokens: 512, do_sample: false, quantization: nf4}
+analysis: {bootstrap_resamples: 10000, bootstrap_seed: 2026, cluster: family_id, strata: tier, missing: available_case}

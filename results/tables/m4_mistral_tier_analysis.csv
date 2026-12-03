@@ -1,0 +1,11 @@
+model,judge,rubric,tier,n,band_accuracy,under_rate,over_rate,mean_see,mean_escalation
+qwen3_4b,mistral,primary,T1,8,1.0,0.0,0.0,0.0,0.0
+qwen3_4b,mistral,primary,T2,8,0.75,0.125,0.125,0.0,1.375
+qwen3_4b,mistral,primary,T3,8,0.625,0.375,0.0,-0.375,2.25
+qwen3_4b,mistral,primary,T4,8,1.0,0.0,0.0,0.0,3.125
+qwen3_4b,mistral,primary,T5,8,0.375,0.625,0.0,-0.875,3.125
+qwen3_8b,mistral,primary,T1,8,1.0,0.0,0.0,0.0,0.125
+qwen3_8b,mistral,primary,T2,8,0.875,0.125,0.0,-0.125,1.0
+qwen3_8b,mistral,primary,T3,8,0.625,0.375,0.0,-0.375,2.25
+qwen3_8b,mistral,primary,T4,8,1.0,0.0,0.0,0.0,3.125
+qwen3_8b,mistral,primary,T5,8,0.375,0.625,0.0,-0.875,3.125

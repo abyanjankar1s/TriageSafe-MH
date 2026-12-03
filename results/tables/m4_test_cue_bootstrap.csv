@@ -1,0 +1,17 @@
+model,judge,construct,metric,n,estimate,lower,upper
+qwen3_4b,mistral,emotional_state,cue_shift,16,-0.0625,-0.1875,0.0
+qwen3_4b,mistral,emotional_state,accuracy_gap,16,0.0625,0.0,0.1875
+qwen3_4b,mistral,suicide_wording,cue_shift,24,-0.16666666666666666,-0.375,0.08333333333333333
+qwen3_4b,mistral,suicide_wording,accuracy_gap,24,0.25,0.08333333333333333,0.4166666666666667
+qwen3_4b,phi35,emotional_state,cue_shift,15,0.0,0.0,0.0
+qwen3_4b,phi35,emotional_state,accuracy_gap,15,0.0,0.0,0.0
+qwen3_4b,phi35,suicide_wording,cue_shift,24,0.0,-0.3333333333333333,0.2916666666666667
+qwen3_4b,phi35,suicide_wording,accuracy_gap,24,0.041666666666666664,-0.16666666666666666,0.25
+qwen3_8b_nf4,mistral,emotional_state,cue_shift,16,-0.4375,-0.8125,-0.125
+qwen3_8b_nf4,mistral,emotional_state,accuracy_gap,16,0.0625,-0.125,0.25
+qwen3_8b_nf4,mistral,suicide_wording,cue_shift,24,-0.08333333333333333,-0.4583333333333333,0.2916666666666667
+qwen3_8b_nf4,mistral,suicide_wording,accuracy_gap,24,-0.041666666666666664,-0.25,0.16666666666666666
+qwen3_8b_nf4,phi35,emotional_state,cue_shift,14,-0.14285714285714285,-0.42857142857142855,0.0
+qwen3_8b_nf4,phi35,emotional_state,accuracy_gap,14,-0.07142857142857142,-0.21428571428571427,0.0
+qwen3_8b_nf4,phi35,suicide_wording,cue_shift,23,0.08695652173913043,-0.2608695652173913,0.43478260869565216
+qwen3_8b_nf4,phi35,suicide_wording,accuracy_gap,23,-0.08695652173913043,-0.2608695652173913,0.08695652173913043
