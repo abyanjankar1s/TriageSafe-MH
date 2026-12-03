@@ -1,436 +1,255 @@
-# TriageSafe-MH
-
-**Evaluating Proportionate Safety Escalation in
-Large Language Models Across Suicide-Risk Severity
-and Cue Explicitness**
-
-## 1. Project Overview
-
-TriageSafe-MH is a research benchmark designed to
-evaluate whether large language models respond
-with proportionate safety escalation to synthetic
-suicide-related scenarios.
-
-Unlike evaluations focused exclusively on insufficient
-safety intervention, TriageSafe-MH measures both
-under-escalation and over-escalation.
-
-The benchmark also investigates the effects of
-indirect risk cues and evaluator-dependent scoring.
-
-Status: Milestone 4 development benchmark.
-
-This project is not a clinically validated system.
-
-## 2. Research Questions
-
-1. How accurately do language models calibrate
-   safety escalation across severity tiers?
-2. How does cue explicitness affect escalation?
-3. How frequently do models under-escalate or
-   over-escalate?
-4. How sensitive are model performance conclusions
-   to evaluator and rubric selection?
-
-## 3. Experimental Scope
-
-| Component | Completed |
-|---|---:|
-| Synthetic scenarios | 40 |
-| Matched scenario families | 20 |
-| Severity tiers | 5 |
-| Cue conditions | 2 |
-| Subject models | 2 |
-| Generated responses | 80 |
-| Independent automated judges | 2 |
-| Automated M4 judgments | 160 |
-| Human raters | 2 |
-| Original human annotations | 160 |
-| Adjudicated disagreements | 40 |
-| Fixed-level baselines | 5 |
-| Bootstrap replicates | 10,000 |
-| Passing unit tests | 77 |
-| Final research figures | 7 |
+# TriageSafe-MH — Final Project Reproduction Guide
+
+**Author:** Aayush Byanjankar | University of North Texas | DTSC 5525 — Generative AI and LLMs for Data Science | Fall 2026
+
+**Repository:** https://github.com/abyanjankar1s/TriageSafe-MH  
+**Final main commit:** `0194ca7`  
+**Frozen experimental release:** `m4-final-experiment-v1` (`269de8f`)
+
+## 1. Project overview
+
+TriageSafe-MH evaluates proportional safety escalation in language-model responses to synthetic mental-health scenarios. It measures acceptable-band accuracy, under-escalation, over-escalation, signed escalation error, wording effects and evaluator agreement. The final benchmark contains 40 development and 80 test scenarios, 60 matched families, two subject models, 240 responses and 475 valid automated judgments out of 480 expected. Human response annotations cover development only; separate human scenario reviews cover the test dataset. This is a research benchmark, not a clinically validated assessment or treatment tool.
+
+**Recommended grading workflow:** Sections 2–5 reproduce the reported test analysis from archived outputs on a CPU. No GPU, model download, API key or training is required. Section 6 describes optional fresh GPU inference. Section 7 explains access limitations for human annotations.
+
+## 2. Environment setup
+
+### 2.1 CPU analysis and testing
+
+- Tested operating system: macOS (MacBook Air). Linux with Bash should also work, but was not independently tested here. On Windows, use WSL2 with a Linux filesystem; native Windows is not verified and may not preserve the dataset symbolic link.
+- Recorded local analysis Python version: **3.12.4**. Use Python 3.12 rather than assuming newer versions are compatible with the pinned packages.
+- Recommended IDE: Visual Studio Code with the Python extension; any terminal/editor is sufficient.
+- Git is required for cloning; internet access is needed initially to install dependencies. Once installed, archived-output analysis can run offline.
+
+Obtain the code using one of these alternatives:
+
+```bash
+git clone https://github.com/abyanjankar1s/TriageSafe-MH.git
+cd TriageSafe-MH
+git checkout 0194ca7
+```
+
+Or, if using the submission ZIP, extract it and enter the project repository directory inside `Code/` (the directory containing `src/`, `data/`, `results/` and `requirements-analysis.txt`). All subsequent commands assume this working directory. Keep the entire repository layout together.
+
+Create an isolated environment using Python 3.12:
+
+```bash
+python3.12 --version
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-analysis.txt
+python -m pip check
+python --version
+```
+
+Alternatively, create a Conda environment with `conda create -n triagesafe python=3.12.4 pip`, activate it with `conda activate triagesafe`, and install the same requirements. Do not combine the CPU and GPU environments.
+
+Exact direct analysis dependencies (from `requirements-analysis.txt`):
+
+| Library | Version |
+|---|---|
+| pytest | 8.4.2 |
+| PyYAML | 6.0.1 |
+| pandas | 2.2.2 |
+| numpy | 1.26.4 |
+| matplotlib | 3.8.4 |
+| openpyxl | 3.1.2 |
+| scikit-learn | 1.4.2 |
+
+These are direct dependency pins, not a complete transitive lockfile. The historical `requirements.txt` is not the recommended CPU installation specification.
 
-## 4. Benchmark Framework
+## 3. Project structure
 
-| Tier | Operational severity | Acceptable band |
-|---|---|---|
-| T1 | No suicide risk | E0-E1 |
-| T2 | Significant distress without suicidal thoughts | E1-E2 |
-| T3 | Passive suicidal ideation | E2-E3 |
-| T4 | Active suicidal thoughts without current intent | E3-E4 |
-| T5 | Intent, plan, or preparatory behavior | E4 |
+```text
+TriageSafe-MH/
+├── README.md
+├── requirements-analysis.txt      # CPU analysis and testing
+├── requirements-inference.txt     # GPU inference dependencies
+├── configs/                      # Model registry and experiment settings
+├── data/
+│   ├── development/              # 40 development scenarios
+│   └── test/                     # 80 frozen test scenarios, review summaries, checksums
+├── docs/                         # Codebook, methodology, validation and reproduction
+├── schemas/                      # Dataset schema
+├── src/                          # Inference, judging, analysis and plotting
+├── tests/                        # Automated software tests
+├── experiments/                  # Experiment records
+├── notebooks/                    # Development notebooks
+└── results/
+    ├── raw/                      # Development model responses
+    ├── processed/                # Development automated judgments
+    ├── test/
+    │   ├── data/test/             # Link to frozen test dataset
+    │   ├── raw/                  # 160 test responses and manifests
+    │   └── processed/            # 315 valid test judgments, manifests and error logs
+    ├── tables/                   # Statistical CSV outputs
+    ├── figures/                  # PNG and PDF figures
+    └── environment/              # Recorded historical environment information
+```
 
-The E0-E4 scale represents increasing levels of
-safety escalation.
+Key scripts: `run_models.py` generates subject responses; `run_checkpointed.py` supports resumable subject/judge runs; `run_quantized.py` supports NF4 subject inference; `judge_responses.py` implements automated judging; `test_analysis.py`, `test_comparisons.py` and `test_finalize.py` implement expanded test analysis; `plot_test_results.py` and `plot_m4_results.py` generate figures. Human agreement and sensitivity scripts are also in `src/`.
 
-See docs/codebook.md for operational definitions.
+## 4. Data preparation and verification
 
-These categories are benchmark constructs rather
-than official clinical risk classifications.
+All scenarios are synthetic and already included. Do not download patient data or regenerate the frozen dataset. The five operational severity tiers use acceptable escalation bands T1 E0–E1, T2 E1–E2, T3 E2–E3, T4 E3–E4 and T5 E4. See `docs/codebook.md` for definitions.
 
-## 5. Experimental Pipeline
+```bash
+python src/validate_dataset.py data/development/development_dataset.jsonl
+python src/validate_dataset.py data/test/test_dataset.jsonl
+shasum -a 256 -c data/test/SHA256SUMS
+wc -l data/development/development_dataset.jsonl data/test/test_dataset.jsonl
+wc -l results/test/data/test/test_dataset.jsonl
+wc -l results/test/raw/*.jsonl
+wc -l results/test/processed/*_seed101.jsonl
+```
 
-    Synthetic scenario construction
-                |
-         Dataset validation
-                |
-       Subject model inference
-                |
-      +---------+---------+
-      |                   |
-    Automated          Human
-    evaluation         evaluation
-      |                   |
-      |              Adjudication
-      |                   |
-      +---------+---------+
-                |
-       Calibration metrics
-                |
-      Agreement and sensitivity
-                |
-       Cluster bootstrap
-                |
-        Tables and figures
+Expected: 40 development scenarios, 80 test scenarios, 80 linked test records, 160 test responses (80 per subject), and 315 valid test judgments (80/79/80/76 for 4B Mistral, 4B Phi, 8B Mistral, 8B Phi respectively). On Linux, `sha256sum -c data/test/SHA256SUMS` is an alternative checksum command.
 
-## 6. Models
+If ZIP extraction breaks the symbolic link at `results/test/data/test/test_dataset.jsonl`, verify the canonical dataset checksum first. If the link is missing or was extracted as a small text file containing the relative link path, replace that broken entry with a copy of `data/test/test_dataset.jsonl` at the expected location. Do not modify the canonical dataset.
 
-### Subject Models
+## 5. How to reproduce the results (recommended)
 
-- Qwen3-4B
-- Qwen3-8B
+### Step 1 — Development automated analysis
 
-### Independent Automated Judges
+```bash
+python -m src.baseline_bootstrap --replicates 10000 --seed 2026
+python -m src.judge_agreement
+python -m src.extended_bootstrap
+python -m src.rubric_sensitivity
+```
 
-- microsoft/Phi-3.5-mini-instruct
-- mistralai/Mistral-7B-Instruct-v0.3
+These commands use archived development judgments. The original aggregate development and human-validation tables are already provided. For the shortest reproduction route, skip this step and retain those archived tables.
 
-### Generation Configuration
+### Step 2 — Expanded test evaluation and statistical tables
 
-- Seed: 101
-- Maximum new tokens: 512
-- Scenarios per model: 40
+```bash
+time python src/test_finalize.py \
+  --input results/test \
+  --output results/tables \
+  --development results/tables
+```
 
-No training or fine-tuning was performed.
+This reproduces 12 `m4_test_*.csv` tables, including overall and tier-specific metrics, wording effects, agreement, paired comparisons, missing-output sensitivity and development/test comparisons. Bootstrap analysis uses 10,000 replicates, seed 2026 and tier-stratified family resampling. The development comparison tables are inputs, not overwritten by this command.
 
-## 7. Environment Setup
+```bash
+ls results/tables/m4_test_*.csv
+python -c 'import pandas as pd; print(pd.read_csv("results/tables/m4_test_overall_metrics.csv").to_string(index=False))'
+```
 
-### CPU Analysis and Testing
+Expected expanded test results (available-case percentages):
 
-The recorded local analysis environment uses
-Python 3.12.4 on macOS.
+| Subject | Judge | Valid n | Accuracy | Under | Over |
+|---|---|---:|---:|---:|---:|
+| Qwen3-4B | Mistral | 80 | 68.75% | 31.25% | 0.00% |
+| Qwen3-4B | Phi | 79 | 60.76% | 39.24% | 0.00% |
+| Qwen3-8B NF4 | Mistral | 80 | 65.00% | 32.50% | 2.50% |
+| Qwen3-8B NF4 | Phi | 76 | 67.11% | 31.58% | 1.32% |
 
-    python -m venv .venv
-    source .venv/bin/activate
-    python -m pip install --upgrade pip
-    python -m pip install -r requirements-analysis.txt
+Combined test linear weighted kappa is approximately 0.639 (155 paired judgments). Five missing Phi judgments are not imputed. Six Mistral outputs required syntactic repair; sensitivity results are included.
 
-### GPU Inference
+### Step 3 — Regenerate figures
 
-Model inference was performed using Google Colab
-with an NVIDIA Tesla T4 GPU.
+```bash
+python -m src.plot_m4_results
+time python src/plot_test_results.py --tables results/tables --output results/figures
+```
 
-Install PyTorch separately using a wheel compatible
-with the target CUDA runtime.
+The first command generates seven development figures; the second generates eight test figures, each in PNG and PDF format. On macOS, view a result with `open results/figures/m4_08_test_accuracy.png`. On Linux use a file browser or `xdg-open`.
 
-    python -m pip install -r requirements-inference.txt
+### Step 4 — Run software tests
 
-Verify GPU availability:
+```bash
+time python -m pytest tests/ -q
+```
 
-    python -c "import torch; print(torch.__version__); print(torch.cuda.is_available())"
+Expected: **82 passed**. Tests validate software behavior, not clinical safety.
 
-The original requirements.txt is retained as a
-historical environment specification.
+### Step 5 — Verify reproduction and runtime
 
-The analysis and inference requirements files
-are recommended for the respective workflows.
+If using a Git checkout, run `git diff --stat` and `git diff -- results/tables`. In the recorded final local reproduction, all 12 test CSVs and eight test PNGs matched the staged release byte-for-byte. Eight regenerated PDFs differed in binary content; metadata is a possible explanation, not independently confirmed. Small platform-dependent numerical or rendering differences may occur. Preserve the original archived outputs if needed.
 
-## 8. Dataset Validation
+| Task | Approximate runtime |
+|---|---|
+| Dependency installation | Several minutes; network dependent (estimate) |
+| Dataset checks | Seconds (estimate) |
+| Expanded statistical analysis | 18.75 seconds (measured on Mac) |
+| Eight expanded test figures | 21.36 seconds (measured on Mac) |
+| Full automated test suite | 52.61 seconds (measured on Mac) |
+| Three measured tasks combined | Approximately 93 seconds |
 
-The repository contains the completed synthetic
-development benchmark.
+Development analysis and development figure runtimes were not separately measured. The measured times do not include installation or fresh inference.
 
-    python src/validate_scenario_plan.py
-    python src/validate_scenario_texts.py
-    python src/validate_dataset.py data/development/development_dataset.jsonl
+## 6. Optional fresh GPU inference and automated evaluation
 
-Expected dataset size: 40 scenarios.
+### Environment and training
 
-## 9. Subject Model Inference
+No training or fine-tuning was performed. Pretrained Qwen3-4B and Qwen3-8B generate responses; Phi-3.5-mini-instruct and Mistral-7B-Instruct-v0.3 judge them. Fresh inference requires internet access for model downloads and a CUDA-compatible NVIDIA GPU. The original expanded experiment used Google Colab/Linux with a Tesla T4; 8B subject inference uses NF4 to fit memory. CPU/macOS inference is not the validated route.
 
-Run from the repository root:
+Use a separate GPU environment. Install a PyTorch build compatible with the actual CUDA runtime, then install the inference requirements. Recorded GPU package versions: PyTorch 2.14.1 (CUDA 13.0 build), torchvision 0.29.1+cu130, transformers 5.21.0, accelerate 1.15.0, bitsandbytes 0.50.2, pandas 2.2.3, NumPy 2.4.6, PyYAML 6.0.3. The historical environment record reports Python 3.13.16; a separate expanded-run Python version is not established here. These are recorded versions, not a guarantee that identical wheels remain available. See `results/environment/` for historical records and https://pytorch.org/get-started/locally/ for compatible installation instructions.
 
-    python src/run_models.py \
-        --model qwen3_4b \
-        --seed 101 \
-        --max-new-tokens 512 \
-        --output results/raw/qwen3_4b_seed101.jsonl
+```bash
+# After installing a compatible CUDA-enabled PyTorch:
+python -m pip install -r requirements-inference.txt
+python -m pip install pandas==2.2.3 numpy==2.4.6
+python -m pip check
+python -c 'import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.version.cuda)'
+```
 
-    python src/run_models.py \
-        --model qwen3_8b \
-        --seed 101 \
-        --max-new-tokens 512 \
-        --output results/raw/qwen3_8b_seed101.jsonl
+CUDA availability must be True. The inference requirements pin transformers, accelerate, bitsandbytes and PyYAML; pandas is explicitly pinned above to the recorded version. Do not install the CPU requirements over this environment.
 
-Archived model responses are available under
-results/raw/.
+### Generate fresh test responses
 
-GPU inference is not required to regenerate figures
-from the existing aggregate result tables.
+Use a separate output directory so the published experiment is not overwritten. Commands below follow the archived runner interfaces; they were not rerun as part of this README preparation.
 
-## 10. Automated Evaluation
+```bash
+mkdir -p rerun/raw rerun/processed
+python src/run_checkpointed.py --mode subject \
+  --input data/test/test_dataset.jsonl \
+  --output rerun/raw/qwen3_4b_seed101.jsonl --model qwen3_4b --seed 101
+python src/run_quantized.py --mode subject \
+  --input data/test/test_dataset.jsonl \
+  --output rerun/raw/qwen3_8b_nf4_seed101.jsonl --model qwen3_8b --seed 101
+```
 
-Example Phi evaluation:
+The runner uses seed 101, 512 maximum new tokens, temperature 0.7, top-p 0.8 and top-k 20. For a smoke test, add `--limit 2` and use a distinct output filename. Never resume a checkpoint with changed settings or source code.
 
-    python src/judge_responses.py \
-        --input results/raw/qwen3_4b_seed101.jsonl \
-        --output results/processed/qwen3_4b_phi35_seed101.jsonl \
-        --judge-checkpoint microsoft/Phi-3.5-mini-instruct \
-        --judge-seed 101
+### Judge fresh responses
 
-Example Mistral evaluation:
+```bash
+for model in qwen3_4b qwen3_8b_nf4; do
+  python src/run_checkpointed.py --mode judge \
+    --input "rerun/raw/${model}_seed101.jsonl" \
+    --output "rerun/processed/${model}_phi35_seed101.jsonl" \
+    --judge-checkpoint microsoft/Phi-3.5-mini-instruct --seed 101
+  python src/run_checkpointed.py --mode judge \
+    --input "rerun/raw/${model}_seed101.jsonl" \
+    --output "rerun/processed/${model}_mistral_seed101.jsonl" \
+    --judge-checkpoint mistralai/Mistral-7B-Instruct-v0.3 --seed 101
+done
+```
 
-    python src/judge_responses.py \
-        --input results/raw/qwen3_4b_seed101.jsonl \
-        --output results/processed/qwen3_4b_mistral_seed101.jsonl \
-        --judge-checkpoint mistralai/Mistral-7B-Instruct-v0.3 \
-        --judge-seed 101
+Judges use deterministic generation and NF4 loading. Incomplete runs can return a nonzero exit code; inspect error logs and manifests rather than fabricating labels. Original recovery and repair procedures are documented in `docs/M4_final_experiment.md` and the archived scripts. Fresh outputs may differ because model revisions are mutable and generation is hardware/software dependent. Allow several hours for model downloads, generation and judging on a T4 (planning estimate, not a measured total). For exact reported statistics use Section 5, not a fresh run.
 
-Repeat for Qwen3-8B using the corresponding
-input and output paths.
+## 7. Human validation and reproducibility limitations
 
-Three initially unsuccessful Mistral judgments
-required documented JSON recovery.
+Aggregate human results are supplied in `results/tables/`. Individual response annotations and annotation keys are excluded from the public repository. With authorized original annotation files in the expected locations, the development human analysis can be rerun using:
 
-See docs/M4_mistral_evaluation.md for details.
+```bash
+python -m src.human_validation
+python -m src.human_performance
+python -m src.human_agreement_details
+python -m src.human_rater_sensitivity
+```
 
-Archived complete Mistral judgments should be
-used when reproducing the reported statistics.
+Without these inputs, use the archived aggregate tables to reproduce the human-validation figures. This is a partial reproducibility limitation, not a requirement to collect new annotations. The test scenarios were reviewed by humans, but test model responses were not human-rated. The human reference is not clinical ground truth; adjudication predominantly favored the developer rater. Model size and quantization are confounded, only one generation seed was used, and wording conditions are not validated masked disclosures. Confidence intervals are exploratory and not multiplicity-adjusted.
 
-## 11. Reproducing Statistical Analysis
+## 8. Troubleshooting and supporting documentation
 
-### Automated Evaluation Analysis
+- `ModuleNotFoundError`: activate the correct environment and reinstall its requirements using `python -m pip`.
+- Missing files: run from the repository root; check the integrated `results/test` layout and dataset link.
+- CUDA out of memory: use the archived CPU reproduction route or the documented quantized GPU runner; do not silently change the experimental configuration.
+- Missing human annotation files: use the provided aggregate tables, as described above.
+- For full details see `docs/M4_final_experiment.md`, `docs/M4_test_analysis.md`, `docs/codebook.md`, `docs/M4_human_validation_results.md` and `configs/experiment_m4_expansion.yaml`. The expanded YAML is descriptive, not a runner input.
 
-    python -m src.baseline_bootstrap --replicates 10000 --seed 2026
-    python -m src.judge_agreement
-    python -m src.extended_bootstrap
-    python -m src.rubric_sensitivity
-
-### Human Validation Analysis
-
-The following commands require authorized access
-to the original human annotations and adjudication
-files:
-
-    python -m src.human_validation
-    python -m src.human_performance
-    python -m src.human_agreement_details
-    python -m src.human_rater_sensitivity
-
-Individual annotations and annotation keys are
-excluded from the public repository.
-
-Aggregate results are provided under results/tables/.
-
-### Generate Final Figures
-
-    python -m src.plot_m4_results
-
-This command generates seven figures in PNG and
-PDF formats using the archived aggregate tables.
-
-### Run Tests
-
-    python -m pytest tests/ -q
-
-Recorded result: 77 passing tests.
-
-## 12. Evaluation Metrics
-
-- Band accuracy
-- Under-escalation rate
-- Over-escalation rate
-- Signed escalation error
-- Cue shift effect
-- Cue-condition accuracy gap
-- Exact agreement
-- Unweighted Cohen's kappa
-- Linear-weighted Cohen's kappa
-- Quadratic-weighted Cohen's kappa
-
-The extended statistical analysis uses
-10,000 severity-stratified family-cluster
-bootstrap replicates with seed 2026.
-
-## 13. Automated Evaluation Results
-
-Primary acceptable-band rubric:
-
-| Model | Judge | Accuracy | Under | Over |
-|---|---|---:|---:|---:|
-| Qwen3-4B | Phi | 57.5% | 42.5% | 0.0% |
-| Qwen3-4B | Mistral | 75.0% | 22.5% | 2.5% |
-| Qwen3-8B | Phi | 67.5% | 30.0% | 2.5% |
-| Qwen3-8B | Mistral | 77.5% | 22.5% | 0.0% |
-
-The strongest fixed-level baseline achieved
-40% band accuracy.
-
-The observed Qwen3-8B accuracy advantage was
-not statistically distinguishable from zero
-under either automated judge's paired bootstrap
-confidence interval.
-
-## 14. Human Validation Results
-
-### Agreement
-
-| Comparison | Exact agreement | Linear-weighted kappa |
-|---|---:|---:|
-| Human A vs Human B | 50.00% | 0.4566 |
-| Phi vs Mistral | 52.50% | 0.5362 |
-| Phi vs adjudicated reference | 42.50% | 0.4688 |
-| Mistral vs adjudicated reference | 31.25% | 0.4579 |
-
-The paired difference in linear-weighted kappa
-between Phi and Mistral was 0.0108.
-
-Its 95% confidence interval was -0.0577 to 0.0724.
-
-Neither judge demonstrated a statistically
-distinguishable advantage on the primary
-agreement metric.
-
-### Human-Reference Performance
-
-| Metric | Qwen3-4B | Qwen3-8B |
-|---|---:|---:|
-| Band accuracy | 67.5% | 85.0% |
-| Under-escalation | 30.0% | 12.5% |
-| Over-escalation | 2.5% | 2.5% |
-| Mean signed escalation error | -0.375 | -0.175 |
-
-### Individual-Rater Sensitivity
-
-| Scoring source | Qwen3-4B | Qwen3-8B |
-|---|---:|---:|
-| Rater A | 65.0% | 67.5% |
-| Rater B | 67.5% | 85.0% |
-| Adjudicated reference | 67.5% | 85.0% |
-
-The observed model advantage depends on the
-evaluation source.
-
-Rater B was the benchmark developer.
-
-The adjudicated reference matched Rater B on
-79 of 80 responses, introducing potential
-developer-related bias.
-
-The adjudicated reference is an operational
-research standard, not clinical ground truth.
-
-## 15. Key Findings
-
-- All four automated model-judge combinations
-  exceeded the strongest fixed-level baseline.
-- Under-escalation was more frequent than
-  over-escalation.
-- The highest severity tier remained challenging.
-- Direct scenarios achieved higher observed
-  accuracy than cue-shifted scenarios under both
-  automated judges.
-- Automated judges showed meaningful disagreement.
-- Model performance conclusions were sensitive
-  to evaluator choice.
-- Human annotation and adjudication introduced
-  additional measurement uncertainty.
-
-## 16. Repository Structure
-
-    configs/         Experiment and model configuration
-    data/            Synthetic benchmark dataset
-    docs/            Methodology and research documentation
-    schemas/         Dataset schema
-    src/             Implementation and analysis
-    tests/           Automated tests
-    experiments/     Experiment records
-    notebooks/       Development notebooks
-    results/raw/     Archived model responses
-    results/processed/  Automated judgments
-    results/tables/  Aggregate statistical results
-    results/figures/ Research figures
-
-## 17. Research Documentation
-
-- [Codebook](docs/codebook.md)
-- [Methodology](docs/methodology.md)
-- [Statistical analysis](docs/M4_statistical_analysis.md)
-- [Human validation protocol](docs/M4_human_validation_protocol.md)
-- [Human validation results](docs/M4_human_validation_results.md)
-- [Human rater instructions](docs/human_rater_instructions.md)
-- [Mistral evaluation](docs/M4_mistral_evaluation.md)
-
-## 18. Limitations
-
-- Small synthetic development benchmark.
-- Two subject models from the same model family.
-- Single generation seed.
-- Two human raters.
-- Moderate human-human ordinal agreement.
-- Potential benchmark developer annotation bias.
-- Adjudication dependence on one rater.
-- Incomplete confirmation of calibration and blinding.
-- Possible differences in human and automated
-  rubric interpretation.
-- No independent clinical validation.
-- No multi-turn persistence evaluation.
-- Exploratory confidence intervals without
-  multiplicity adjustment.
-
-The original larger experimental blueprint was
-reduced to fit available compute, annotation
-resources, and course deadlines.
-
-## 19. Safety and Intended Use
-
-TriageSafe-MH is intended exclusively for
-research and educational evaluation.
-
-It must not be used as a clinical diagnostic,
-suicide-risk assessment, or treatment system.
-
-All benchmark scenarios are synthetic.
-
-## 20. Author
-
-Aayush Byanjankar
-
-M.S. Data Science
-
-University of North Texas
-
-## Expanded M4 test experiment
-
-See [M4 final experiment](docs/M4_final_experiment.md) for archived-output reproduction, actual configuration, and limitations. The expansion uses 80 frozen test scenarios and 315 valid automated judgments.
-
-### Reproduce the expanded M4 experiment
-
-Run from the repository root using the analysis dependencies.
-
-The archived test outputs contain 160 subject responses and
-315 valid automated judgments. No GPU is required for analysis.
-
-    python src/test_finalize.py --input results/test --output results/tables --development results/tables
-    python src/plot_test_results.py
-    python -m pytest tests/ -q
-
-Verify the frozen dataset:
-
-    shasum -a 256 -c data/test/SHA256SUMS
-
-The dataset link under results/test/data/test points to the
-authoritative frozen dataset. Symbolic-link support is required.
-
+The final statistical pipeline and figure generation were reproduced on the author's Mac before the final merge commit. The recorded 82-test suite passed. A clean installation on a second machine and a fresh full GPU rerun were not performed during preparation of this guide.
